@@ -1,0 +1,64 @@
+<div class="container" id="promotionFormContainer" th:fragment="promotionFormContainer">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h2 class="mb-0" th:text="${promotion.id == null ? 'Tạo khuyến mãi mới' : 'Cập nhật khuyến mãi'}"></h2>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/promotions/save}" th:object="${promotion}" method="post" novalidate>
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="row g-3">
+                    <!-- Title -->
+                    <div class="col-12">
+                        <label for="title" class="form-label">Tiêu đề</label>
+                        <input type="text" id="title" class="form-control" th:field="*{title}" placeholder="VD: Giảm giá vé xem phim cuối tuần" 
+                               th:classappend="${#fields.hasErrors('title')} ? 'is-invalid' : ''"/>
+                        <div th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="invalid-feedback"></div>
+                    </div>
+
+                    <!-- Start Time -->
+                    <div class="col-md-6">
+                        <label for="startTime" class="form-label">Thời gian bắt đầu</label>
+                        <input type="datetime-local" id="startTime" class="form-control" th:field="*{startTime}" 
+                               th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid' : ''"/>
+                        <div th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}" class="invalid-feedback"></div>
+                    </div>
+
+                    <!-- End Time -->
+                    <div class="col-md-6">
+                        <label for="endTime" class="form-label">Thời gian kết thúc</label>
+                        <input type="datetime-local" id="endTime" class="form-control" th:field="*{endTime}" 
+                               th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid' : ''"/>
+                        <div th:if="${#fields.hasErrors('endTime')}" th:errors="*{endTime}" class="invalid-feedback"></div>
+                    </div>
+
+                    <!-- Discount -->
+                    <div class="col-12">
+                        <label for="discount" class="form-label">Mức giảm giá (VND)</label>
+                        <input type="number" id="discount" class="form-control" th:field="*{discount}" placeholder="VD: 50000"
+                               th:classappend="${#fields.hasErrors('discount')} ? 'is-invalid' : ''"/>
+                        <div th:if="${#fields.hasErrors('discount')}" th:errors="*{discount}" class="invalid-feedback"></div>
+                    </div>
+
+                    <!-- Detail -->
+                    <div class="col-12">
+                        <label for="detail" class="form-label">Chi tiết</label>
+                        <textarea id="detail" class="form-control" rows="4" th:field="*{detail}" placeholder="Mô tả chi tiết chương trình khuyến mãi..."></textarea>
+                        <div th:if="${#fields.hasErrors('detail')}" th:errors="*{detail}" class="invalid-feedback"></div>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Hủy
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i>
+                        <span th:text="${promotion.id == null ? 'Lưu lại' : 'Cập nhật'}"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

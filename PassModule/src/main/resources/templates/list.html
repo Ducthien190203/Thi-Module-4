@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách khuyến mãi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1 class="text-center page-title mb-4">Quản lý Chương trình Khuyến mãi</h1>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Search and Add -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row gy-2 gx-3 align-items-center">
+                <div class="col-auto">
+                    <button type="button" class="btn btn-primary" 
+                            th:data-bs-url="@{/promotions/add-frag}"
+                            data-bs-toggle="modal" 
+                            data-bs-target="#promotionModal">
+                        <i class="bi bi-plus-circle"></i> Thêm khuyến mãi
+                    </button>
+                </div>
+                <div class="col-12 col-md-auto ms-md-auto">
+                    <form th:action="@{/promotions}" method="get" class="row gy-2 gx-3 align-items-center">
+                        <div class="col-sm-6 col-md-auto">
+                            <input type="text" name="keyword" class="form-control" placeholder="Tìm theo tiêu đề..." th:value="${keyword}">
+                        </div>
+                        <div class="col-sm-6 col-md-auto">
+                            <input type="number" name="discount" class="form-control" placeholder="Giảm giá từ..." th:value="${discount}">
+                        </div>
+                        <div class="col-sm-6 col-md-auto">
+                            <input type="datetime-local" name="startDate" class="form-control" th:value="${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd''T''HH:mm') : ''}" title="Ngày bắt đầu">
+                        </div>
+                        <div class="col-sm-6 col-md-auto">
+                            <input type="datetime-local" name="endDate" class="form-control" th:value="${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd''T''HH:mm') : ''}" title="Ngày kết thúc">
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-info text-white w-100">
+                                <i class="bi bi-search"></i> Tìm
+                            </button>
+                        </div>
+                        <div class="col-auto">
+                            <a th:href="@{/promotions}" class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Promotions Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5><i class="bi bi-list-ul"></i> Danh sách khuyến mãi</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Tiêu đề</th>
+                        <th>Thời gian bắt đầu</th>
+                        <th>Thời gian kết thúc</th>
+                        <th>Mức giảm giá (VND)</th>
+                        <th>Chi tiết</th>
+                        <th class="text-center" style="width: 150px;">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${promotions}">
+                        <td th:text="${p.title}"></td>
+                        <td th:text="${#temporals.format(p.startTime, 'dd-MM-yyyy HH:mm')}"></td>
+                        <td th:text="${#temporals.format(p.endTime, 'dd-MM-yyyy HH:mm')}"></td>
+                        <td th:text="${#numbers.formatDecimal(p.discount, 0, 'COMMA', 0, 'POINT')}"></td>
+                        <td th:text="${p.detail}"></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-warning btn-sm edit-btn"
+                                    th:data-bs-url="@{/promotions/edit-frag/{id}(id=${p.id})}"
+                                    data-bs-toggle="modal" data-bs-target="#promotionModal">
+                                <i class="bi bi-pencil-square"></i> Sửa
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm"
+                                    th:data-bs-url="@{/promotions/delete/{id}(id=${p.id})}"
+                                    th:data-bs-title="${p.title}"
+                                    data-bs-toggle="modal" data-bs-target="#deleteConfirmModal">
+                                <i class="bi bi-trash-fill"></i> Xóa
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${promotions.isEmpty()}">
+                        <td colspan="6" class="text-center fst-italic">Không có chương trình khuyến mãi nào phù hợp.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Promotion Modal -->
+<div class="modal fade" id="promotionModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div id="modalContent">
+                <!-- Form fragment will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel"><i class="bi bi-exclamation-triangle-fill"></i> Xác nhận xóa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa chương trình khuyến mãi <strong id="promotionTitle"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Hủy
+                </button>
+                <a id="deleteConfirmButton" href="#" class="btn btn-danger">
+                    <i class="bi bi-trash-fill"></i> Xóa
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="text/javascript">
+    // Delete confirmation modal
+    const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+    if (deleteConfirmModal) {
+        deleteConfirmModal.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            const promotionTitle = button.getAttribute('data-bs-title');
+            const deleteUrl = button.getAttribute('data-bs-url');
+
+            const modalTitleElement = deleteConfirmModal.querySelector('#promotionTitle');
+            const deleteConfirmButton = deleteConfirmModal.querySelector('#deleteConfirmButton');
+
+            modalTitleElement.textContent = `'${promotionTitle}'`;
+            deleteConfirmButton.setAttribute('href', deleteUrl);
+        });
+    }
+
+    // Add/Edit promotion modal
+    const promotionModal = document.getElementById('promotionModal');
+    if (promotionModal) {
+        const modalContent = promotionModal.querySelector('#modalContent');
+
+        promotionModal.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            const url = button.getAttribute('data-bs-url');
+
+            // Clear previous content and show a loading spinner
+            modalContent.innerHTML = '<div class="d-flex justify-content-center p-5"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+
+            // Load form fragment from server
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    modalContent.innerHTML = html;
+                })
+                .catch(err => {
+                    console.error('Failed to load form:', err);
+                    modalContent.innerHTML = '<div class="p-3 text-danger">Lỗi khi tải form. Vui lòng thử lại.</div>';
+                });
+        });
+
+        // Handle form submission via AJAX
+        modalContent.addEventListener('submit', event => {
+            // Check if the submitted element is a form
+            if (event.target.tagName === 'FORM') {
+                event.preventDefault();
+                const form = event.target;
+                const formData = new FormData(form);
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    // If the server responds with a redirect, reload the page
+                    if (response.redirected) {
+                        window.location.reload();
+                        return;
+                    }
+                    // Otherwise, it's a validation error, so get the new form fragment
+                    return response.text();
+                })
+                .then(html => {
+                    if (html) {
+                        // Replace the content with the new form containing validation errors
+                        modalContent.innerHTML = html;
+                    }
+                })
+                .catch(err => {
+                    console.error('Form submission error:', err);
+                    modalContent.innerHTML = '<div class="p-3 text-danger">Lỗi khi gửi form. Vui lòng thử lại.</div>';
+                });
+            }
+        });
+    }
+</script>
+</body>
+</html>
